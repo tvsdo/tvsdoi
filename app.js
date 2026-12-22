@@ -1,7 +1,7 @@
 /* Invoice Master Pro - Shared Config, Auth, Sheets API & Drive Uploader */
 
 // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL BELOW:
-const API_URL = "https://script.google.com/macros/s/AKfycbzgdX7I_gxxlRA4iOPSGkFdzxwqEmHgm9I5OY1MfFbHjrqcc7rx1joZPghG7Co1Jrulcg/exec";
+const API_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
 
 function isApiConfigured() {
     return API_URL && API_URL.startsWith("https://script.google.com/");
