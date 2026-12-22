@@ -243,10 +243,11 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
         let allDealers = [], isDemoMode = false, userAllowedLimit = 0, rowCount = 0;
 
         window.onload = function() {
+            if (!document.getElementById("currentDate")) return;
             const today = new Date();
-            document.getElementById("currentDate").value = String(today.getDate()).padStart(2,'0') + "/" + String(today.getMonth()+1).padStart(2,'0') + "/" + today.getFullYear();
-            document.getElementById("invoiceNo").value = "INV-" + Math.floor(100000 + Math.random() * 900000);
-            addRow();
+            if (document.getElementById("currentDate")) if (document.getElementById("currentDate")) document.getElementById("currentDate").value = String(today.getDate()).padStart(2,'0') + "/" + String(today.getMonth()+1).padStart(2,'0') + "/" + today.getFullYear();
+            if (document.getElementById("invoiceNo")) if (document.getElementById("invoiceNo")) document.getElementById("invoiceNo").value = "INV-" + Math.floor(100000 + Math.random() * 900000);
+            if (document.getElementById("itemBody")) addRow();
         };
 
         function checkActivation() {
@@ -304,7 +305,6 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
         }
         function checkQuotaBeforeAdd() {
             if(isDemoMode) return true;
-            if ((JSON.parse(localStorage.getItem("custom_dealers")) || []).length >= userAllowedLimit) { alert(`❌ Quota Exceeded!`); return false; }
             return true;
         }
         function openDealerModal() { if(checkQuotaBeforeAdd()) document.getElementById("dealerModal").style.display = "block"; }
@@ -315,7 +315,7 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
             if(!name || !address || !contact) return alert("Please fill Name, Address, and Contact.");
             const newDealer = { id: "DLR_" + Date.now(), name: name.toUpperCase(), prop: document.getElementById("new_prop").value.trim() ? "Proprietor: " + document.getElementById("new_prop").value.trim() : "Proprietor / Auth. Signatory", address, short_addr: document.getElementById("new_short_addr").value.trim() || "Location", contact, gstin: document.getElementById("new_gstin").value.trim() || "N/A" };
             let cd = JSON.parse(localStorage.getItem("custom_dealers")) || []; cd.push(newDealer); localStorage.setItem("custom_dealers", JSON.stringify(cd));
-            initDealersList(); document.getElementById("dealerSelect").value = newDealer.id; updateDealerInfo(); closeDealerModal(); alert("New Dealer added!");
+            initDealersList(); if (document.getElementById("dealerSelect")) document.getElementById("dealerSelect").value = newDealer.id; updateDealerInfo(); closeDealerModal(); alert("New Dealer added!");
         }
 
         // DASHBOARD & OCR
@@ -330,7 +330,7 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
         }
         function renderDashboardCards() {
             let arr = Object.values(JSON.parse(localStorage.getItem("saved_invoices_history")) || {}).sort((a,b) => b.timestamp - a.timestamp);
-            let df = document.getElementById("dashDealerFilter").value, dtf = document.getElementById("dashDateFilter").value, sf = document.getElementById("dashSearchInput").value.toLowerCase(), html = "";
+            let df = document.getElementById("dashDealerFilter")?.value || "", dtf = document.getElementById("dashDateFilter")?.value || "", sf = document.getElementById("dashSearchInput")?.value || "".toLowerCase(), html = "";
             arr.forEach(d => {
                 if(df !== "ALL" && d.dealerId !== df) return;
                 if(dtf) { let p = d.currentDate.split('/'); if(p.length===3 && `${p[2]}-${p[1]}-${p[0]}` !== dtf) return; }
@@ -436,7 +436,7 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
 
         function toggleTVSStamp() { document.getElementById("tvsStampBox").style.display = document.getElementById("tvsToggle").checked ? "block" : "none"; }
         function updateDealerInfo() {
-            const d = allDealers.find(x => x.id === document.getElementById("dealerSelect").value);
+            const d = allDealers.find(x => x.id === document.getElementById("dealerSelect")?.value || "");
             if (d) {
                 document.getElementById("h_name").innerText = d.name; document.getElementById("h_address").innerText = d.address; document.getElementById("h_contact").innerText = d.contact; document.getElementById("h_gstin").innerText = d.gstin;
                 document.getElementById("dealerStampBox").style.display = "block"; document.getElementById("auth_name_fallback").style.display = "none";
@@ -462,7 +462,7 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
             document.getElementById("cgstAmt").innerText = cgst.toFixed(2); document.getElementById("sgstAmt").innerText = sgst.toFixed(2);
             let raw = taxVal + cgst + sgst;
             document.getElementById("roundOff").innerText = (Math.round(raw) - raw).toFixed(2);
-            document.getElementById("grandTotal").innerText = Math.round(raw).toFixed(2);
+            if (document.getElementById("grandTotal")) document.getElementById("grandTotal").innerText = Math.round(raw).toFixed(2);
             document.getElementById("wordsText").innerText = "Rupees " + inWords(Math.round(raw));
         }
         function inWords(num) {
@@ -475,12 +475,12 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
             return str === 'Only' ? 'Zero Only' : str;
         }
         function saveInvoice() {
-            const invNo = document.getElementById("invoiceNo").value; if(!invNo) return alert("Need Invoice No!");
+            const invNo = document.getElementById("invoiceNo")?.value || ""; if(!invNo) return alert("Need Invoice No!");
             showSajoLoader("Saving ledger entry...");
             setTimeout(() => {
                 let db = JSON.parse(localStorage.getItem("saved_invoices_history")) || {}, items = [];
                 document.querySelectorAll("#itemBody tr").forEach(r => items.push({ desc: r.querySelector("textarea").value, qty: r.querySelector(".qty").value, rate: r.querySelector(".rate").value }));
-                db[invNo] = { timestamp: Date.now(), currentDate: document.getElementById("currentDate").value, invoiceNo: invNo, customerName: document.getElementById("customerDetails").value.split('\n')[0]||"Unknown", customerDetails: document.getElementById("customerDetails").value, dealerId: document.getElementById("dealerSelect").value, dealerName: allDealers.find(d=>d.id===document.getElementById("dealerSelect").value)?.name||"N/A", totalAmount: document.getElementById("grandTotal").innerText, gstRate: document.getElementById("gstRate").value, inclusiveGst: document.getElementById("inclusiveGst").checked, tvsToggle: document.getElementById("tvsToggle").checked, dpAmount: document.getElementById("dpAmount").value, items };
+                db[invNo] = { timestamp: Date.now(), currentDate: document.getElementById("currentDate")?.value || "", invoiceNo: invNo, customerName: document.getElementById("customerDetails").value.split('\n')[0]||"Unknown", customerDetails: document.getElementById("customerDetails").value, dealerId: document.getElementById("dealerSelect")?.value || "", dealerName: allDealers.find(d=>d.id===document.getElementById("dealerSelect")?.value || "")?.name||"N/A", totalAmount: document.getElementById("grandTotal")?.innerText || "0.00", gstRate: document.getElementById("gstRate").value, inclusiveGst: document.getElementById("inclusiveGst").checked, tvsToggle: document.getElementById("tvsToggle").checked, dpAmount: document.getElementById("dpAmount").value, items };
                 localStorage.setItem("saved_invoices_history", JSON.stringify(db));
                 hideSajoLoader(); alert("Saved successfully!"); renderDashboardCards();
             }, 300);
@@ -497,13 +497,13 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
         function loadInvoice(inv) {
             let data = (JSON.parse(localStorage.getItem("saved_invoices_history")) || {})[inv];
             if(!data) return;
-            document.getElementById("dealerSelect").value=data.dealerId||""; updateDealerInfo();
+            document.getElementById("dealerSelect")?.value || ""=data.dealerId||""; updateDealerInfo();
             document.getElementById("gstRate").value=data.gstRate; document.getElementById("inclusiveGst").checked=data.inclusiveGst;
-            document.getElementById("customerDetails").value=data.customerDetails; document.getElementById("invoiceNo").value=data.invoiceNo;
-            document.getElementById("currentDate").value=data.currentDate; document.getElementById("tvsToggle").checked=data.tvsToggle;
+            document.getElementById("customerDetails").value=data.customerDetails; document.getElementById("invoiceNo")?.value || ""=data.invoiceNo;
+            document.getElementById("currentDate")?.value || ""=data.currentDate; document.getElementById("tvsToggle").checked=data.tvsToggle;
             toggleTVSStamp(); document.getElementById("dpAmount").value=data.dpAmount;
             document.getElementById("itemBody").innerHTML=""; rowCount=0;
-            (data.items||[]).forEach(i => { addRow(); let tr=document.getElementById("itemBody").lastElementChild; tr.querySelector("textarea").value=i.desc; tr.querySelector(".qty").value=i.qty; tr.querySelector(".rate").value=i.rate; });
+            (data.items||[]).forEach(i => { if (document.getElementById("itemBody")) addRow(); let tr=document.getElementById("itemBody").lastElementChild; tr.querySelector("textarea").value=i.desc; tr.querySelector(".qty").value=i.qty; tr.querySelector(".rate").value=i.rate; });
             calculateTotal();
         }
         function downloadCurrentAsPDF() {
@@ -967,15 +967,15 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
 
             const origSaveInvoice = saveInvoice;
             saveInvoice = function() {
-                const invNo = document.getElementById("invoiceNo").value;
-                const amt = document.getElementById("grandTotal").innerText;
+                const invNo = document.getElementById("invoiceNo")?.value || "";
+                const amt = document.getElementById("grandTotal")?.innerText || "0.00";
                 origSaveInvoice();
                 if (invNo) logUserActivity("invoice", "Saved Invoice", `Inv: ${invNo} | Total: ₹${amt}`);
             };
 
             const origDownloadPdf = downloadCurrentAsPDF;
             downloadCurrentAsPDF = function() {
-                const invNo = document.getElementById("invoiceNo").value;
+                const invNo = document.getElementById("invoiceNo")?.value || "";
                 logUserActivity("invoice", "Downloaded Invoice PDF", `Inv: ${invNo || 'Invoice'}`);
                 origDownloadPdf();
             };
@@ -1822,32 +1822,350 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
+
+
 // ==========================================
-// NON-USER (VISITOR) ACCESS RESTRICTION
+// GOOGLE SHEETS AUTH (LOGIN + REGISTER) & NO SUBSCRIPTION LOGIC
 // ==========================================
-function applyNonUserRestrictions() {
-    const loggedIn = localStorage.getItem("app_activated") === "true" || sessionStorage.getItem("demo_mode") === "true" || (typeof isDemoMode !== "undefined" && isDemoMode);
-    const lockScreen = document.getElementById("lockScreen");
-    const appLayout = document.getElementById("appLayout");
-    const roaming = document.getElementById("roamingAiAgent");
-    if (!loggedIn) {
-        // Non-users see only a clean login/activation screen (no extra functions)
-        if (lockScreen) lockScreen.style.display = "flex";
-        if (appLayout) appLayout.style.display = "none";
-        if (roaming) roaming.style.display = "none";
-        // Hide all restricted nav items if ever toggled
-        document.querySelectorAll('.sidebar-menu li').forEach(li => {
-            if (!li.classList.contains('logout-item') && li.id !== 'menu-home' && li.id !== 'menu-connect' && li.id !== 'menu-terms') {
-                li.style.display = 'none';
-            }
-        });
+const SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbzgdX7I_gxxlRA4iOPSGkFdzxwqEmHgm9I5OY1MfFbHjrqcc7rx1joZPghG7Co1Jrulcg/exec";
+
+window.SheetsAPI = {
+    async post(payload) {
+        try {
+            const res = await fetch(SHEETS_API_URL, {
+                method: "POST",
+                mode: "cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        } catch (e) {
+            return { ok: false, offline: true, message: e.message };
+        }
+    },
+    getSession() {
+        try { return JSON.parse(localStorage.getItem("imp_auth_user") || "null"); } catch (e) { return null; }
+    },
+    setSession(user) {
+        localStorage.setItem("imp_auth_user", JSON.stringify(user));
+        localStorage.setItem("app_activated", "true");
+        localStorage.setItem("app_limit", "9999");
+        localStorage.setItem("app_used_key", user.userId || user.mobile);
+    },
+    clearSession() {
+        localStorage.removeItem("imp_auth_user");
+        localStorage.removeItem("app_activated");
+        sessionStorage.removeItem("demo_mode");
+    }
+};
+
+function showAuthTab(mode) {
+    const loginForm = document.getElementById("authLoginForm");
+    const regForm = document.getElementById("authRegisterForm");
+    const tLogin = document.getElementById("tabAuthLogin");
+    const tReg = document.getElementById("tabAuthRegister");
+    if (!loginForm || !regForm) return;
+    if (mode === "register") {
+        loginForm.style.display = "none";
+        regForm.style.display = "block";
+        tLogin?.classList.remove("active");
+        tReg?.classList.add("active");
     } else {
-        if (lockScreen) lockScreen.style.display = "none";
-        if (appLayout) appLayout.style.display = "flex";
-        if (roaming) roaming.style.display = "flex";
+        loginForm.style.display = "block";
+        regForm.style.display = "none";
+        tLogin?.classList.add("active");
+        tReg?.classList.remove("active");
     }
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-    applyNonUserRestrictions();
+async function loginWithSheets() {
+    const mobile = (document.getElementById("loginMobile")?.value || "").trim();
+    const password = (document.getElementById("loginPassword")?.value || "").trim();
+    if (!mobile || !password) return alert("Enter mobile number and password.");
+    showSajoLoader("Logging in...");
+    const res = await window.SheetsAPI.post({ action: "login", mobile, password });
+    hideSajoLoader();
+    if (res && res.ok && res.user) {
+        window.SheetsAPI.setSession(res.user);
+        alert("Welcome, " + res.user.name + "!");
+        location.reload();
+    } else {
+        alert((res && res.message) || "Login failed.");
+    }
+}
+
+async function registerWithSheets() {
+    const name = (document.getElementById("regName")?.value || "").trim();
+    const mobile = (document.getElementById("regMobile")?.value || "").trim();
+    const email = (document.getElementById("regEmail")?.value || "").trim();
+    const password = (document.getElementById("regPassword")?.value || "").trim();
+    if (!name || !mobile || !password) return alert("Name, Mobile, and Password are required.");
+    showSajoLoader("Creating account...");
+    const res = await window.SheetsAPI.post({ action: "register", name, mobile, email, password });
+    hideSajoLoader();
+    if (res && res.ok) {
+        alert("Registration successful! Please login now.");
+        showAuthTab("login");
+        if (document.getElementById("loginMobile")) document.getElementById("loginMobile").value = mobile;
+    } else {
+        alert((res && res.message) || "Registration failed.");
+    }
+}
+
+// Override legacy subscription/key activation checks
+window.checkActivation = function() {
+    const sess = window.SheetsAPI.getSession();
+    const lock = document.getElementById("lockScreen");
+    const app = document.getElementById("appLayout");
+    if (sess && sess.userId) {
+        if (lock) lock.style.display = "none";
+        if (app) app.style.display = "flex";
+        window.userAllowedLimit = 9999;
+        if (typeof initDealersList === "function") initDealersList();
+        if (typeof renderDashboardCards === "function") renderDashboardCards();
+        if (document.getElementById("sidebarUserName")) document.getElementById("sidebarUserName").innerText = sess.name || sess.userId;
+        if (document.getElementById("sidebarUserRole")) document.getElementById("sidebarUserRole").innerText = (sess.userId || "") + " (" + (sess.role || "USER") + ")";
+    } else {
+        if (lock) lock.style.display = "flex";
+        if (app) app.style.display = "none";
+    }
+};
+
+window.logoutApp = function() {
+    if (confirm("Logout from your account?")) {
+        window.SheetsAPI.clearSession();
+        location.reload();
+    }
+};
+
+// Sync saves to Google Sheets backend
+document.addEventListener("DOMContentLoaded", () => {
+    const sess = window.SheetsAPI.getSession();
+    if (!sess) {
+        const lock = document.getElementById("lockScreen");
+        const app = document.getElementById("appLayout");
+        const roam = document.getElementById("roamingAiAgent");
+        if (lock) lock.style.display = "flex";
+        if (app) app.style.display = "none";
+        if (roam) roam.style.display = "none";
+    }
+
+    const origSaveInv = window.saveInvoice;
+    if (typeof origSaveInv === "function") {
+        window.saveInvoice = function() {
+            origSaveInv();
+            const u = window.SheetsAPI.getSession();
+            if (u) {
+                const invNo = document.getElementById("invoiceNo")?.value || "";
+                const rec = {
+                    id: "INV_" + Date.now(),
+                    invoiceNo: invNo,
+                    date: document.getElementById("currentDate")?.value || "",
+                    dealerName: document.getElementById("h_name")?.innerText || "",
+                    customerName: (document.getElementById("customerDetails")?.value || "").split("\n")[0] || "",
+                    totalAmount: document.getElementById("grandTotal")?.innerText || "0"
+                };
+                window.SheetsAPI.post({ action: "saveInvoice", userId: u.userId, role: u.role, record: rec });
+            }
+        };
+    }
+
+    const origSaveDealer = window.saveNewDealer;
+    if (typeof origSaveDealer === "function") {
+        window.saveNewDealer = function() {
+            origSaveDealer();
+            const u = window.SheetsAPI.getSession();
+            if (u) {
+                const rec = {
+                    id: "DLR_" + Date.now(),
+                    shopName: document.getElementById("new_name")?.value || "",
+                    proprietor: document.getElementById("new_prop")?.value || "",
+                    contact: document.getElementById("new_contact")?.value || "",
+                    gstin: document.getElementById("new_gstin")?.value || "",
+                    address: document.getElementById("new_address")?.value || ""
+                };
+                window.SheetsAPI.post({ action: "saveDealer", userId: u.userId, role: u.role, record: rec });
+            }
+        };
+    }
+
+    const origAddFu = window.addFollowUp;
+    if (typeof origAddFu === "function") {
+        window.addFollowUp = function() {
+            origAddFu();
+            const u = window.SheetsAPI.getSession();
+            if (u) {
+                const rec = {
+                    id: "FU_" + Date.now(),
+                    name: document.getElementById("fuName")?.value || "",
+                    mobile: document.getElementById("fuMobile")?.value || "",
+                    date: document.getElementById("fuDate")?.value || "",
+                    remark: document.getElementById("fuRemark")?.value || ""
+                };
+                window.SheetsAPI.post({ action: "saveFollowUp", userId: u.userId, role: u.role, record: rec });
+            }
+        };
+    }
+});
+
+
+// ==========================================
+// FULL SHEETS & DRIVE ACTION WIRING (FINAL)
+// ==========================================
+window.SheetsDriveBridge = {
+    url: "https://script.google.com/macros/s/AKfycbzgdX7I_gxxlRA4iOPSGkFdzxwqEmHgm9I5OY1MfFbHjrqcc7rx1joZPghG7Co1Jrulcg/exec",
+    async uploadBase64File(file, folderType = "General") {
+        if (!file) return null;
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = async () => {
+                const base64 = String(reader.result || "").split(",")[1] || "";
+                const res = await window.SheetsAPI.post({
+                    action: "uploadFile",
+                    folderType,
+                    fileName: file.name,
+                    mimeType: file.type || "image/jpeg",
+                    base64
+                });
+                resolve(res);
+            };
+            reader.readAsDataURL(file);
+        });
+    },
+    async refreshCloudStats() {
+        const u = window.SheetsAPI?.getSession?.();
+        if (!u) return null;
+        const res = await window.SheetsAPI.post({ action: "getDashboardStats", userId: u.userId, role: u.role });
+        if (res && res.ok && res.stats) {
+            const setT = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+            setT("kpiInvoices", res.stats.invoices ?? 0);
+            setT("kpiCustomers", res.stats.customers ?? 0);
+            setT("kpiDealers", res.stats.dealers ?? 0);
+        }
+        return res;
+    }
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+    // Wire saveCustomer -> Google Sheets + optional Drive upload
+    const origSaveCust = window.cdmSaveCustomer;
+    if (typeof origSaveCust === "function") {
+        window.cdmSaveCustomer = async function() {
+            const file = document.getElementById("cdmOcrInput")?.files?.[0];
+            let photoUrl = "";
+            if (file && window.SheetsDriveBridge) {
+                const up = await window.SheetsDriveBridge.uploadBase64File(file, "Customers");
+                if (up && up.ok && up.url) photoUrl = up.url;
+            }
+            origSaveCust();
+            const u = window.SheetsAPI?.getSession?.();
+            if (u) {
+                const rec = {
+                    id: "CUST_" + Date.now(),
+                    name: document.getElementById("cdmName")?.value || "",
+                    mobile: document.getElementById("cdmMobile")?.value || "",
+                    loanId: document.getElementById("cdmLoanId")?.value || "",
+                    product: document.getElementById("cdmProduct")?.value || "",
+                    imei: document.getElementById("cdmImei")?.value || "",
+                    rate: document.getElementById("cdmRate")?.value || 0,
+                    dp: document.getElementById("cdmDp")?.value || 0,
+                    address: document.getElementById("cdmAddress")?.value || "",
+                    photoUrl
+                };
+                window.SheetsAPI.post({ action: "saveCustomer", userId: u.userId, role: u.role, record: rec });
+            }
+        };
+    }
+
+    // Fetch cloud stats & records when logged in
+    setTimeout(() => {
+        if (window.SheetsAPI?.getSession?.()) {
+            window.SheetsDriveBridge.refreshCloudStats();
+            const u = window.SheetsAPI.getSession();
+            window.SheetsAPI.post({ action: "getInvoices", userId: u.userId, role: u.role });
+            window.SheetsAPI.post({ action: "getCustomers", userId: u.userId, role: u.role });
+            window.SheetsAPI.post({ action: "getDealers", userId: u.userId, role: u.role });
+            window.SheetsAPI.post({ action: "getFollowUps", userId: u.userId, role: u.role });
+            if (u.role === "SUPER ADMIN") {
+                window.SheetsAPI.post({ action: "getUsers", userId: u.userId, role: u.role });
+                window.SheetsAPI.post({ action: "getAuditLogs", userId: u.userId, role: u.role });
+            }
+        }
+    }, 1200);
+});
+
+
+// ==========================================
+// BUG-FREE CLOUD HYDRATION & SAFE INIT
+// ==========================================
+window.addEventListener("load", () => {
+    const splash = document.getElementById("loadingScreen");
+    if (splash) {
+        splash.style.opacity = "0";
+        setTimeout(() => { splash.style.display = "none"; }, 250);
+    }
+});
+
+async function hydrateCloudRecordsOnLogin() {
+    const u = window.SheetsAPI?.getSession?.();
+    if (!u || !window.SheetsAPI?.post) return;
+    try {
+        const invRes = await window.SheetsAPI.post({ action: "getInvoices", userId: u.userId, role: u.role });
+        if (invRes && invRes.ok && Array.isArray(invRes.records) && invRes.records.length) {
+            const map = JSON.parse(localStorage.getItem("saved_invoices_history") || "{}");
+            invRes.records.forEach(r => {
+                const key = r.InvoiceNo || r.RecordID;
+                if (key && !map[key]) {
+                    map[key] = {
+                        timestamp: Date.now(),
+                        currentDate: r.Date || "",
+                        invoiceNo: key,
+                        customerName: r.CustomerName || "Customer",
+                        customerDetails: r.CustomerName || "",
+                        dealerId: "",
+                        dealerName: r.DealerName || "N/A",
+                        totalAmount: r.TotalAmount || "0",
+                        gstRate: "18",
+                        inclusiveGst: true,
+                        tvsToggle: false,
+                        dpAmount: "",
+                        items: []
+                    };
+                }
+            });
+            localStorage.setItem("saved_invoices_history", JSON.stringify(map));
+            if (typeof renderDashboardCards === "function") renderDashboardCards();
+        }
+        const custRes = await window.SheetsAPI.post({ action: "getCustomers", userId: u.userId, role: u.role });
+        if (custRes && custRes.ok && Array.isArray(custRes.records) && custRes.records.length) {
+            const localCust = JSON.parse(localStorage.getItem("cdm_customers_db") || "[]");
+            const existingIds = new Set(localCust.map(c => c.id));
+            custRes.records.forEach(r => {
+                const id = r.RecordID || ("CLOUD_" + r.Mobile);
+                if (!existingIds.has(id)) {
+                    localCust.push({
+                        id,
+                        ownerId: r.OwnerID || u.userId,
+                        name: r.Name || "",
+                        mobile: r.Mobile || "",
+                        loanId: r.LoanID || "",
+                        product: r.Product || "",
+                        imei: r.IMEI || "",
+                        rate: r.Rate || "0",
+                        dp: r.DP || "0",
+                        address: r.Address || "",
+                        updatedAt: r.CreatedAt || ""
+                    });
+                }
+            });
+            localStorage.setItem("cdm_customers_db", JSON.stringify(localCust));
+            if (typeof cdmRenderList === "function") cdmRenderList();
+        }
+    } catch (err) {
+        console.warn("[Hydration]", err);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(hydrateCloudRecordsOnLogin, 1600);
 });

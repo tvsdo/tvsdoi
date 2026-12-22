@@ -35,34 +35,27 @@
         🤖 <span id="roamingBubbleText" style="font-size: 12px; font-weight: bold;">Sajo AI: Namaste! 👋</span>
     </div>
 
-    <!-- ================= LOCK SCREEN (IP LOCK SIMULATION) ================= -->
-    <div id="lockScreen">
+    <!-- ================= LOGIN & REGISTRATION SCREEN (NO SUBSCRIPTION) ================= -->
+    <div id="lockScreen" style="display:flex;">
         <div class="lock-box">
             <h2>Invoice Master Pro</h2>
-            <p>Fintech Billing Dashboard (Sajo AI)</p>
-            
-            <div class="terms-box">
-                <b>User Agreement & Security Notice:</b><br>
-                1. Authentication requires a valid Activation Key.<br>
-                2. Incorrect activation attempts trigger temporary network/IP lockout.<br>
-                3. Sajo AI OCR and local secure encryption protect all billing records.<br>
-                4. Unauthorized attempts are logged.
+            <p>Login or Register to Continue</p>
+            <div style="display:flex; gap:8px; margin-bottom:14px;">
+                <button type="button" id="tabAuthLogin" class="sa-tab-btn active" style="flex:1; padding:8px;" onclick="showAuthTab('login')">Login</button>
+                <button type="button" id="tabAuthRegister" class="sa-tab-btn" style="flex:1; padding:8px;" onclick="showAuthTab('register')">Register</button>
             </div>
-
-            <div class="activation-inputs">
-                <input type="text" id="activationKeyInput" placeholder="Enter 12-Digit Activation Key">
-                <button class="btn-activate" onclick="activateSoftware()">SECURE LOGIN</button>
+            <div id="authLoginForm">
+                <div class="form-group"><input type="text" id="loginMobile" placeholder="Mobile Number"></div>
+                <div class="form-group"><input type="password" id="loginPassword" placeholder="Password"></div>
+                <button type="button" class="btn-activate" onclick="loginWithSheets()">LOGIN</button>
             </div>
-            
-            <div style="font-size: 12px; margin-top: 15px; color:#666; font-weight: bold;">
-                <label><input type="checkbox" id="agreeTerms" checked> I accept User Agreement & License</label>
+            <div id="authRegisterForm" style="display:none;">
+                <div class="form-group"><input type="text" id="regName" placeholder="Full Name"></div>
+                <div class="form-group"><input type="text" id="regMobile" placeholder="Mobile Number"></div>
+                <div class="form-group"><input type="email" id="regEmail" placeholder="Email (Optional)"></div>
+                <div class="form-group"><input type="password" id="regPassword" placeholder="Create Password"></div>
+                <button type="button" class="btn-activate" onclick="registerWithSheets()">CREATE ACCOUNT</button>
             </div>
-            
-            <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
-
-            <button class="demo-btn" onclick="startDemoMode()">👁️ VIEW DEMO INVOICE</button>
-            <br>
-            <span class="admin-link" onclick="openAdminLogin()">Admin Panel Login</span>
         </div>
     </div>
 
