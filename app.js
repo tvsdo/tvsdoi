@@ -1,3 +1,25 @@
+// ==========================================
+// SAFE SPLASH FAILSAFE & NON-USER GUARD
+// ==========================================
+(function() {
+    function hideSplashSafely() {
+        const splash = document.getElementById('loadingScreen');
+        if (splash) {
+            splash.style.opacity = '0';
+            setTimeout(() => { splash.style.display = 'none'; }, 300);
+        }
+    }
+    // Always hide splash within 1.8s even if an external script or backend call stalls
+    setTimeout(hideSplashSafely, 1800);
+    window.addEventListener('error', () => setTimeout(hideSplashSafely, 300));
+    window.addEventListener('unhandledrejection', () => setTimeout(hideSplashSafely, 300));
+})();
+
+// Check if current visitor is an activated (logged-in) user
+function isActivatedUser() {
+    return localStorage.getItem("app_activated") === "true" || sessionStorage.getItem("demo_mode") === "true";
+}
+
 function showSajoLoader(text = "Sajo AI is analyzing document...") {
             document.getElementById('sajoAiStatus').innerText = text;
             document.getElementById('sajoAiLoader').style.display = 'flex';
@@ -228,7 +250,7 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
         };
 
         function checkActivation() {
-            if (localStorage.getItem("app_activated") === "true" || isDemoMode) {
+            if (localStorage.getItem("app_activated") === "true" || sessionStorage.getItem("demo_mode") === "true" || isDemoMode) {
                 document.getElementById("lockScreen").style.display = "none";
                 document.getElementById("appLayout").style.display = "flex";
                 userAllowedLimit = parseInt(localStorage.getItem("app_limit")) || (isDemoMode ? 99 : 0);
@@ -245,7 +267,7 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
             } else { alert("❌ Invalid Activation Key!"); }
         }
         function startDemoMode() {
-            isDemoMode = true; localStorage.setItem("app_used_key", "DEMO-MODE");
+            isDemoMode = true; sessionStorage.setItem("demo_mode", "true"); localStorage.setItem("app_used_key", "DEMO-MODE");
             document.getElementById("lockScreen").style.display = "none"; document.getElementById("appLayout").style.display = "flex";
             initDealersList(); renderDashboardCards(); updateInvoiceWatermark();
         }
@@ -315,7 +337,7 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
                 if(sf && !d.invoiceNo.toLowerCase().includes(sf)) return;
                 html += `<div class="dash-card"><div class="card-group"><span class="card-label">Invoice Ref No.</span><span class="card-value">${d.invoiceNo}</span></div><div class="card-group"><span class="card-label">Date</span><span class="card-value">${d.currentDate}</span></div><div class="card-group"><span class="card-label">Dealership Name</span><span class="card-value">${d.dealerName}</span></div><div class="card-group"><span class="card-label">Customer Name</span><span class="card-value large">${d.customerName}</span></div><div class="card-group"><span class="card-label">Finance / Total Amt</span><span class="card-value">₹ ${d.totalAmount}</span></div><div class="card-group"><span class="card-label">Stage</span><span class="card-value" style="color:var(--success-green); font-weight:bold;">SUBMITTED</span></div><div class="card-actions"><button style="background:var(--primary-blue);" onclick="loadInvoice('${d.invoiceNo}'); switchView('apply');">✏️ EDIT & VIEW</button><button style="background:#dc3545;" onclick="loadAndDownloadPDF('${d.invoiceNo}')">📥 DOWNLOAD PDF</button></div></div>`;
             });
-            document.getElementById("dashCardsContainer").innerHTML = html || "<div style='text-align:center; padding:30px; color:#888; font-weight:bold;'>No System Invoices Found. Add from Apply Tab.</div>";
+            if (document.getElementById("dashCardsContainer")) document.getElementById("dashCardsContainer").innerHTML = html || "<div style='text-align:center; padding:30px; color:#888; font-weight:bold;'>No System Invoices Found. Add from Apply Tab.</div>";
         }
         async function runSanctionLetterOCR() {
             const file = document.getElementById('sanctionLetterInput').files[0];
@@ -405,10 +427,10 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
             tvsStamp.style.top = Math.max(0, Math.min(y - c.top - offY, c.height - tvsStamp.offsetHeight)) + 'px';
             tvsStamp.style.right = 'auto';
         }
-        tvsStamp.addEventListener('mousedown', e => { if (e.target.tagName !== 'INPUT') startDrag(e.clientX, e.clientY); });
+        tvsStamp?.addEventListener('mousedown', e => { if (e.target.tagName !== 'INPUT') startDrag(e.clientX, e.clientY); });
         document.addEventListener('mousemove', e => { if (isDragging) { e.preventDefault(); moveDrag(e.clientX, e.clientY); } });
         document.addEventListener('mouseup', () => isDragging = false);
-        tvsStamp.addEventListener('touchstart', e => { if (e.target.tagName !== 'INPUT' && e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+        tvsStamp?.addEventListener('touchstart', e => { if (e.target.tagName !== 'INPUT' && e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
         document.addEventListener('touchmove', e => { if (isDragging && e.touches.length === 1) { e.preventDefault(); moveDrag(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
         document.addEventListener('touchend', () => isDragging = false);
 
@@ -497,14 +519,14 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
         // ==========================================
         if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
         let achPdfDoc = null;
-        const achCanvas = document.getElementById('achPdfCanvas'), achCtx = achCanvas.getContext('2d');
+        const achCanvas = document.getElementById('achPdfCanvas'), achCtx = achCanvas ? achCanvas.getContext('2d') : null;
         function resetAchUpload() {
             document.getElementById('achWorkspaceArea').style.display = 'none';
             document.getElementById('achUploadBox').style.display = 'block';
             document.getElementById('achPdfFile').value = '';
             document.getElementById('achFileNameDisplay').textContent = 'No file chosen';
         }
-        document.getElementById('achPdfFile').addEventListener('change', function(e) {
+        document.getElementById('achPdfFile')?.addEventListener('change', function(e) {
             const file = e.target.files[0]; if (!file) return;
             document.getElementById('achFileNameDisplay').textContent = 'Selected: ' + file.name;
             if (file.type === 'application/pdf') {
@@ -649,7 +671,7 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
             let bills = JSON.parse(localStorage.getItem('hypSavedBillsMemory') || '[]');
             if (bills[idx]) { hypApplyState(bills[idx].data); hypSaveState(); }
         }
-        document.getElementById('hypImageUpload').addEventListener('change', e => {
+        document.getElementById('hypImageUpload')?.addEventListener('change', e => {
             const file = e.target.files[0]; if (!file) return;
             const r = new FileReader();
             r.onload = ev => { document.getElementById('hypMainImage').src = ev.target.result; hypSaveState(); };
@@ -711,7 +733,7 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
                 cmQr = new QRious({ element: document.getElementById('cmQrCanvas'), size: 400, level: 'H' });
                 cmHistQr = new QRious({ element: document.getElementById('cmHistQrCanvas'), size: 320, level: 'H' });
             }
-            document.getElementById('cmMetricImpressions').textContent = parseInt(localStorage.getItem('cm_impressions') || '0', 10);
+            if (document.getElementById('cmMetricImpressions')) document.getElementById('cmMetricImpressions').textContent = parseInt(localStorage.getItem('cm_impressions') || '0', 10);
             let profiles = JSON.parse(localStorage.getItem('cm_profiles') || '[]');
             if (profiles.length === 0) {
                 profiles = [{ id: '1', name: 'MOBILE AND MORE', upi: 'mobileandmoreshop@axl', agent: 'Rahul Verma' }];
@@ -797,7 +819,7 @@ function showSajoLoader(text = "Sajo AI is analyzing document...") {
             document.getElementById('cmCardLoanId').textContent = loanId || 'N/A';
             let imp = parseInt(localStorage.getItem('cm_impressions') || '0', 10) + 1;
             localStorage.setItem('cm_impressions', imp.toString());
-            document.getElementById('cmMetricImpressions').textContent = imp;
+            if (document.getElementById('cmMetricImpressions')) document.getElementById('cmMetricImpressions').textContent = imp;
             let hist = JSON.parse(localStorage.getItem('cm_history') || '[]');
             hist.unshift({ company, agent, customer, amount, loanId, upi, date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
             if (hist.length > 10) hist = hist.slice(0, 10);
@@ -1797,4 +1819,35 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
     setTimeout(() => window.SajoBackend.call("ping", { app: "Invoice Master Pro v3.0" }), 1500);
+});
+
+
+// ==========================================
+// NON-USER (VISITOR) ACCESS RESTRICTION
+// ==========================================
+function applyNonUserRestrictions() {
+    const loggedIn = localStorage.getItem("app_activated") === "true" || sessionStorage.getItem("demo_mode") === "true" || (typeof isDemoMode !== "undefined" && isDemoMode);
+    const lockScreen = document.getElementById("lockScreen");
+    const appLayout = document.getElementById("appLayout");
+    const roaming = document.getElementById("roamingAiAgent");
+    if (!loggedIn) {
+        // Non-users see only a clean login/activation screen (no extra functions)
+        if (lockScreen) lockScreen.style.display = "flex";
+        if (appLayout) appLayout.style.display = "none";
+        if (roaming) roaming.style.display = "none";
+        // Hide all restricted nav items if ever toggled
+        document.querySelectorAll('.sidebar-menu li').forEach(li => {
+            if (!li.classList.contains('logout-item') && li.id !== 'menu-home' && li.id !== 'menu-connect' && li.id !== 'menu-terms') {
+                li.style.display = 'none';
+            }
+        });
+    } else {
+        if (lockScreen) lockScreen.style.display = "none";
+        if (appLayout) appLayout.style.display = "flex";
+        if (roaming) roaming.style.display = "flex";
+    }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+    applyNonUserRestrictions();
 });
