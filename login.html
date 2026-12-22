@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Invoice Master Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Invoice Master Pro</h2>
+      <p class="sub">Sign in with your Google Sheets account</p>
+      <div class="form-group">
+        <label>Mobile Number</label>
+        <input type="text" id="mobile" placeholder="e.g. 7031618889">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password">
+      </div>
+      <button class="btn btn-blue btn-full" onclick="doLogin()">🔐 Secure Login</button>
+      <p style="text-align:center;font-size:12px;margin-top:14px;color:#64748b;">
+        New user? <a href="register.html" style="color:#0073C0;font-weight:700;">Create Account</a><br><br>
+        <a href="home.html" style="color:#475569;font-size:11px;">← Explore Home as Visitor</a>
+      </p>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    async function doLogin() {
+      const mobile = document.getElementById("mobile").value.trim();
+      const password = document.getElementById("password").value.trim();
+      if (!mobile || !password) return alert("Enter mobile and password.");
+      showLoader("Authenticating...");
+      const res = await apiCall("login", { mobile, password });
+      hideLoader();
+      if (res.offline) {
+        // Offline local demo login for testing before API_URL is set
+        setSession({ userId: "USR-00001", name: "Biswajit Das", mobile, role: "SUPER ADMIN", token: "LOCAL" });
+        window.location.href = "home.html";
+        return;
+      }
+      if (res.ok) {
+        setSession(res.user);
+        window.location.href = "home.html";
+      } else {
+        alert(res.message || "Login failed.");
+      }
+    }
+  </script>
+</body>
+</html>

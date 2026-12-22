@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home | Invoice Master Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="main-content">
+    <div class="hero">
+      <h2>Invoice Master Pro — Enterprise Suite</h2>
+      <p>Mobile-friendly fintech & billing command center with Google Sheets backend, Google Drive photo uploads, AI OCR scanning, NACH 3-Sig PDF, HYP seals, and Collect Master UPI.</p>
+      <div class="btn-row">
+        <a href="invoice.html" class="btn" style="background:#fff;color:#005A9C;">🧾 New Invoice</a>
+        <a href="customers.html" class="btn btn-dark">📷 Sanction Scanner</a>
+        <a href="collect.html" class="btn btn-green">💳 Collect Master</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-lbl">Invoices</div><div class="kpi-val" id="kInv">0</div></div>
+      <div class="kpi-card green"><div class="kpi-lbl">Customers</div><div class="kpi-val" id="kCust">0</div></div>
+      <div class="kpi-card amber"><div class="kpi-lbl">Dealers</div><div class="kpi-val" id="kDlr">0</div></div>
+      <div class="kpi-card purple"><div class="kpi-lbl">Follow-ups</div><div class="kpi-val" id="kFu">0</div></div>
+    </div>
+
+    <div class="ui-card">
+      <div class="ui-card-title"><span>📊 Progress Report (Donuts)</span><span class="badge badge-green" id="syncBadge">Live</span></div>
+      <div class="donut-grid" id="donutGrid"></div>
+    </div>
+
+    <!-- Shown ONLY to Visitors -->
+    <div class="ui-card" id="visitorFeatures">
+      <div class="ui-card-title"><span>🧩 Platform Features (Visitor Showcase)</span><span class="badge">8 Modules</span></div>
+      <div class="feat-grid">
+        <a href="invoice.html" class="feat-card"><div>🧾</div><h4>Tax Invoice (PC Mode)</h4><p>Forced PC A4 GST billing with transparent TVS stamp and PDF export.</p></a>
+        <a href="customers.html" class="feat-card"><div>📷</div><h4>Sanction Scanner & OCR</h4><p>Auto-fill customer data from photos and upload to Google Drive.</p></a>
+        <a href="nach.html" class="feat-card"><div>✍️</div><h4>NACH 3-Sig PDF</h4><p>Place 3 draggable cursive signatures onto bank mandate PDFs.</p></a>
+        <a href="hyp.html" class="feat-card"><div>🔖</div><h4>HYP Stamp & Seal</h4><p>Draggable TVS & Proprietor seals with scale, rotation, and history.</p></a>
+        <a href="collect.html" class="feat-card"><div>💳</div><h4>Collect Master UPI</h4><p>Generate dynamic UPI QR standees with 1-tap app intents.</p></a>
+        <a href="admin.html" class="feat-card"><div>🛡️</div><h4>Users & Audit Logs</h4><p>Role-based Super Admin dashboard synced with Google Sheets.</p></a>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    initLayout("Home Dashboard", "home.html");
+    const session = getSession();
+    // Hide visitor features showcase when logged in
+    if (session) document.getElementById("visitorFeatures").style.display = "none";
+
+    function donut(pct, color, text, sub) {
+      const r = 40, c = 2 * Math.PI * r, off = c - (Math.min(100, Math.max(0, pct)) / 100) * c;
+      return `<div class="donut-card"><div class="donut-svg-wrap"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg><div class="donut-center"><span class="donut-pct">${text}</span><span class="donut-sub">${sub}</span></div></div></div>`;
+    }
+
+    async function loadStats() {
+      let stats = { invoices: 0, customers: 0, dealers: 0, followups: 0 };
+      if (session) {
+        const res = await apiCall("getDashboardStats");
+        if (res.ok && res.stats) stats = res.stats;
+        else document.getElementById("syncBadge").innerText = "Local Preview";
+      }
+      document.getElementById("kInv").innerText = stats.invoices;
+      document.getElementById("kCust").innerText = stats.customers;
+      document.getElementById("kDlr").innerText = stats.dealers;
+      document.getElementById("kFu").innerText = stats.followups;
+      document.getElementById("donutGrid").innerHTML =
+        donut((stats.invoices / 20) * 100, "#0073C0", stats.invoices, "INVOICES") +
+        donut((stats.customers / 20) * 100, "#16a34a", stats.customers, "CUSTOMERS") +
+        donut((stats.dealers / 10) * 100, "#f59e0b", stats.dealers, "DEALERS") +
+        donut((stats.followups / 15) * 100, "#7c3aed", stats.followups, "FOLLOW-UPS");
+    }
+    loadStats();
+  </script>
+</body>
+</html>

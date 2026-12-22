@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dealers | Invoice Master Pro</title><link rel="stylesheet" href="style.css"></head>
+<body>
+  <div class="main-content">
+    <div class="ui-card">
+      <div class="ui-card-title"><span>🏪 Add Dealer</span></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Shop Name *</label><input id="sn"></div>
+        <div class="form-group"><label>Proprietor</label><input id="pr"></div>
+        <div class="form-group"><label>Contact *</label><input id="ct"></div>
+        <div class="form-group"><label>GSTIN</label><input id="gs"></div>
+      </div>
+      <div class="form-group"><label>Address</label><input id="ad"></div>
+      <button class="btn btn-blue btn-full" onclick="save()">+ Save Dealer</button>
+    </div>
+    <div class="ui-card"><div class="ui-card-title"><span>Dealers Directory</span></div><div id="list"></div></div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    initLayout("Dealers", "dealers.html");
+    async function save() {
+      const res = await apiCall("saveDealer", { record: { shopName: sn.value, proprietor: pr.value, contact: ct.value, gstin: gs.value, address: ad.value } });
+      alert(res.ok ? "✅ Saved!" : res.message); load();
+    }
+    async function load() {
+      const res = await apiCall("getDealers");
+      document.getElementById("list").innerHTML = !res.ok ? `<p style="font-size:12px;color:#64748b;">${res.message}</p>` :
+        res.records.map(d => `<div class="list-card"><div><b>${d.ShopName}</b> (${d.GSTIN||'-'})<br><small>${d.Proprietor||''} | 📞 ${d.Contact}</small></div></div>`).join('');
+    }
+    load();
+  </script>
+</body>
+</html>

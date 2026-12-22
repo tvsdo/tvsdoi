@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collect Master (UPI) | Invoice Master Pro</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="main-content">
+    <div class="ui-card" style="max-width:460px;margin:0 auto;">
+      <div class="ui-card-title"><span>💳 Collect Master (UPI Standee)</span></div>
+      <div class="form-group"><label>Merchant UPI ID</label><input type="password" id="upi" value="mobileandmoreshop@axl"></div>
+      <div class="form-group"><label>Company Name</label><input id="cmp" value="MOBILE AND MORE"></div>
+      <div class="form-group"><label>Customer Name</label><input id="cust" value="Amit Kumar"></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Amount (₹)</label><input type="number" id="amt" value="500"></div>
+        <div class="form-group"><label>Loan / Ref ID</label><input id="loan" value="5001"></div>
+      </div>
+      <button class="btn btn-blue btn-full" onclick="gen()">✨ Generate QR Standee</button>
+      <div style="text-align:center;margin-top:16px;">
+        <canvas id="qr" style="width:200px;height:200px;border:2px solid #e2e8f0;border-radius:12px;padding:6px;"></canvas>
+        <div class="btn-row" style="margin-top:10px;justify-content:center;">
+          <a id="payLink" href="#" class="btn btn-green">⚡ Pay via UPI App</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    initLayout("Collect Master (UPI)", "collect.html");
+    const qr = new QRious({ element: document.getElementById("qr"), size: 320, level: "H" });
+    function gen() {
+      const u = `upi://pay?pa=${encodeURIComponent(document.getElementById("upi").value)}&pn=${encodeURIComponent(document.getElementById("cmp").value)}&am=${document.getElementById("amt").value}&cu=INR&tn=${encodeURIComponent("Loan:"+document.getElementById("loan").value+" Cust:"+document.getElementById("cust").value)}`;
+      qr.value = u; document.getElementById("payLink").href = u;
+    }
+    gen();
+  </script>
+</body>
+</html>

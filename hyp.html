@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HYP Stamp & Seal | Invoice Master Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="main-content">
+    <div class="ui-card">
+      <div class="ui-card-title"><span>🔖 HYP Stamp & Seal Tool</span></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Upload Photo</label><input type="file" id="imgUp" accept="image/*"></div>
+        <div class="form-group"><label>DP Amount</label><input id="dp" value="5148" oninput="document.getElementById('dpShow').innerText=this.value"></div>
+        <div class="form-group"><label>Shop Name</label><input id="sn" value="MOBILE AND MORE" oninput="document.getElementById('snShow').innerText=this.value"></div>
+      </div>
+      <div id="cap" style="position:relative;display:inline-block;max-width:100%;border:1px dashed #cbd5e1;overflow:hidden;margin:10px 0;">
+        <img id="mImg" src="https://via.placeholder.com/600x360?text=Upload+Photo" style="max-width:100%;display:block;">
+        <div class="dr" style="position:absolute;top:15px;left:15px;border:1.5px solid #154c79;padding:6px 10px;color:#154c79;font-weight:700;font-size:11px;background:transparent;cursor:grab;touch-action:none;">
+          Hypothecated to<br>TVS CREDIT SERVICES LTD<br>DP: <span id="dpShow" style="font-family:'Caveat',cursive;font-size:20px;">5148</span>
+        </div>
+        <div class="dr" style="position:absolute;top:105px;left:15px;border:1.5px solid #154c79;padding:6px 10px;color:#154c79;font-weight:700;font-size:11px;background:transparent;text-align:center;cursor:grab;touch-action:none;">
+          <span id="snShow">MOBILE AND MORE</span><br><span style="font-family:'Caveat',cursive;font-size:20px;">Authorized</span>
+        </div>
+      </div>
+      <button class="btn btn-green btn-full" onclick="dl()">📥 Download Sealed Image</button>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    initLayout("HYP Stamp & Seal", "hyp.html");
+    document.getElementById("imgUp").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => document.getElementById("mImg").src = ev.target.result; r.readAsDataURL(f);
+    });
+    document.querySelectorAll(".dr").forEach(el => {
+      let d=false, sx, sy, il, it;
+      el.addEventListener("pointerdown", e => { d=true; sx=e.clientX; sy=e.clientY; il=el.offsetLeft; it=el.offsetTop; el.setPointerCapture(e.pointerId); });
+      el.addEventListener("pointermove", e => { if(!d) return; el.style.left=(il+e.clientX-sx)+"px"; el.style.top=(it+e.clientY-sy)+"px"; });
+      el.addEventListener("pointerup", () => d=false);
+    });
+    function dl() { html2canvas(document.getElementById("cap"), {useCORS:true,scale:2}).then(c => { const a=document.createElement("a"); a.download="sealed-bill.png"; a.href=c.toDataURL(); a.click(); }); }
+  </script>
+</body>
+</html>

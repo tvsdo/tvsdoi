@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Profile | Invoice Master Pro</title><link rel="stylesheet" href="style.css"></head>
+<body>
+  <div class="main-content">
+    <div class="ui-card">
+      <div class="ui-card-title"><span>👤 User Profile</span></div>
+      <div id="prof" style="font-size:13px;line-height:2;"></div>
+      <button class="btn btn-red" style="margin-top:12px;" onclick="logoutUser()">🚪 Logout</button>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    initLayout("Profile", "profile.html");
+    const s = getSession();
+    document.getElementById("prof").innerHTML = s
+      ? `<b>Name:</b> ${s.name}<br><b>User ID:</b> ${s.userId}<br><b>Mobile:</b> ${s.mobile}<br><b>Role:</b> ${s.role}`
+      : `Not logged in. <a href="login.html">Login here</a>.`;
+  </script>
+</body>
+</html>

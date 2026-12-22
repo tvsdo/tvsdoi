@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sanction Scanner & Customers | Invoice Master Pro</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="main-content">
+    <div class="ui-card">
+      <div class="ui-card-title"><span>📷 Sanction Scanner (OCR + Google Drive Upload)</span></div>
+      <div class="form-group"><label>Upload Document Photo (Saved to Drive)</label><input type="file" id="docFile" accept="image/*"></div>
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button class="btn btn-blue" onclick="scanOCR()">🤖 OCR Auto-Fill</button>
+        <button class="btn btn-orange" onclick="uploadDoc()">☁️ Upload Photo to Drive</button>
+      </div>
+      <div id="photoStatus" style="font-size:11px;color:#0073C0;margin-bottom:10px;"></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Customer Name *</label><input id="cName"></div>
+        <div class="form-group"><label>Mobile *</label><input id="cMobile"></div>
+        <div class="form-group"><label>Loan ID</label><input id="cLoan"></div>
+        <div class="form-group"><label>Product</label><input id="cProd"></div>
+        <div class="form-group"><label>Rate (₹)</label><input id="cRate" type="number"></div>
+        <div class="form-group"><label>DP (₹)</label><input id="cDp" type="number"></div>
+      </div>
+      <div class="form-group"><label>Address</label><textarea id="cAddr" rows="2"></textarea></div>
+      <input type="hidden" id="cPhotoUrl">
+      <button class="btn btn-green btn-full" onclick="saveCustomer()">💾 Save Customer to Google Sheets</button>
+    </div>
+
+    <div class="ui-card">
+      <div class="ui-card-title"><span>📋 Saved Customers</span><button class="btn btn-dark" style="padding:5px 10px;font-size:11px;" onclick="loadCustomers()">↻ Refresh</button></div>
+      <div id="custList"><p style="font-size:12px;color:#64748b;">Click refresh or save a record.</p></div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    initLayout("Sanction Scanner & Customers", "customers.html");
+    async function scanOCR() {
+      const f = document.getElementById("docFile").files[0]; if (!f) return alert("Select an image first.");
+      showLoader("Scanning with OCR...");
+      const w = await Tesseract.createWorker("eng");
+      const { data: { text } } = await w.recognize(f); await w.terminate();
+      hideLoader();
+      const nm = text.match(/Customer\s*Name\s*[:\-]\s*([^\n\r]+)/i);
+      const mb = text.match(/([6-9]\d{9})/);
+      if (nm) document.getElementById("cName").value = nm[1].replace(/Mobile.*$/i,"").trim();
+      if (mb) document.getElementById("cMobile").value = mb[1];
+      alert("✅ OCR done! Review fields and save.");
+    }
+    async function uploadDoc() {
+      const f = document.getElementById("docFile").files[0]; if (!f) return alert("Select a photo first.");
+      const res = await uploadPhotoToDrive(f, "SanctionDocs");
+      if (res.offline) { document.getElementById("photoStatus").innerText = "Offline preview: set API_URL in app.js for Drive upload."; return; }
+      if (res.ok) { document.getElementById("cPhotoUrl").value = res.url; document.getElementById("photoStatus").innerHTML = `✅ Uploaded: <a href="${res.url}" target="_blank">View on Drive</a>`; }
+      else alert(res.message);
+    }
+    async function saveCustomer() {
+      const name = document.getElementById("cName").value.trim(), mobile = document.getElementById("cMobile").value.trim();
+      if (!name || !mobile) return alert("Name and Mobile required.");
+      showLoader("Saving to Google Sheets...");
+      const res = await apiCall("saveCustomer", { record: { name, mobile, loanId: document.getElementById("cLoan").value, product: document.getElementById("cProd").value, rate: document.getElementById("cRate").value, dp: document.getElementById("cDp").value, address: document.getElementById("cAddr").value, photoUrl: document.getElementById("cPhotoUrl").value } });
+      hideLoader();
+      alert(res.offline ? "Preview Mode: Set API_URL in app.js." : (res.ok ? "✅ Saved!" : res.message));
+      if (res.ok) loadCustomers();
+    }
+    async function loadCustomers() {
+      const res = await apiCall("getCustomers");
+      const el = document.getElementById("custList");
+      if (!res.ok) { el.innerHTML = `<p style="font-size:12px;color:#64748b;">${res.message || 'No data'}</p>`; return; }
+      el.innerHTML = res.records.length === 0 ? '<p style="font-size:12px;color:#64748b;">No records yet.</p>' :
+        res.records.map(r => `<div class="list-card"><div><b>${r.Name}</b> (${r.Mobile})<br><small>Loan: ${r.LoanID||'-'} | ${r.Product||'-'} | ₹${r.Rate||0}</small></div>${r.PhotoURL ? `<a href="${r.PhotoURL}" target="_blank" class="btn btn-blue" style="padding:5px 10px;font-size:11px;">Drive Photo</a>` : ''}</div>`).join('');
+    }
+    loadCustomers();
+  </script>
+</body>
+</html>
